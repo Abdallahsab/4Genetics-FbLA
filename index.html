@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4 Genetics — Smart Farm Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img class="brand-mark" src="logo.jpg" alt="4 Genetics" />
+        <span class="brand-word">4&nbsp;GENETICS</span>
+      </div>
+      <button class="new-chat" id="newChatBtn"><span>＋</span> <span data-i18n="newChat">New chat</span></button>
+      <input type="text" id="searchInput" class="search-input" data-i18n-ph="search" placeholder="Search chats…" />
+      <div class="history-list" id="historyList"></div>
+      <div class="sidebar-tools">
+        <button id="exportBtn" data-i18n="exportChat">Export</button>
+        <button id="importBtn" data-i18n="importChat">Import</button>
+        <button id="clearAllBtn" data-i18n="clearAll">Clear all chats</button>
+        <input type="file" id="importFile" accept=".json" hidden />
+      </div>
+      <div class="sidebar-footer">
+        <div class="model-badge"><span class="dot" id="statusDot"></span><span id="modelName">4 Genetics</span></div>
+        <button class="theme-toggle" id="themeBtn" title="Toggle theme">🌙</button>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-header">
+        <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+        <span class="chat-title" id="chatTitle" title="Double-click to rename">New chat</span>
+        <span id="status" class="status">Checking…</span>
+        <button class="icon-btn settings-btn" id="settingsBtn" title="Settings">⚙️</button>
+      </header>
+
+      <div id="messages" class="messages">
+        <div class="welcome" id="welcome">
+          <img class="welcome-logo" src="logo.jpg" alt="4 Genetics" />
+          <h2 data-i18n="welcomeTitle">Hi! I'm Qwen</h2>
+          <p data-i18n="welcomeText">Ask me anything. The model runs locally.</p>
+          <div class="suggestions">
+            <button class="chip">What's going on with cow #23?</button>
+            <button class="chip">Any sick animals right now?</button>
+            <button class="chip">Who needs attention today?</button>
+            <button class="chip">Compare the farms</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="scroll-bottom" id="scrollBottomBtn" title="Scroll to bottom" hidden>↓</button>
+
+      <div class="composer-wrap">
+        <form id="chatForm" class="composer">
+          <button type="button" class="mic-btn" id="micBtn" title="Voice input" aria-label="Voice input">🎤</button>
+          <input type="file" id="fileInput" multiple hidden
+                 accept=".txt,.md,.js,.ts,.jsx,.tsx,.py,.java,.c,.cpp,.cs,.go,.rb,.php,.html,.css,.json,.yaml,.yml,.xml,.sql,.sh,.csv,.log,image/*" />
+          <button type="button" class="attach-btn" id="attachBtn" title="Attach file" aria-label="Attach file">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M16.5 6.5 8.9 14a2 2 0 1 0 2.8 2.8l7.6-7.6a4 4 0 1 0-5.6-5.6L5.6 11a6 6 0 0 0 8.5 8.5l6.4-6.4-1.4-1.4-6.4 6.4a4 4 0 0 1-5.7-5.7l8.1-8.1a2 2 0 1 1 2.8 2.8L12.7 13"/></svg>
+          </button>
+          <div class="composer-main">
+            <div id="attachments" class="attachments"></div>
+            <textarea id="input" rows="1" data-i18n-ph="placeholder" placeholder="Type your message… (Enter to send)"></textarea>
+          </div>
+          <button id="stopBtn" type="button" class="stop-btn" title="Stop" hidden>■</button>
+          <button id="sendBtn" type="submit" title="Send" aria-label="Send">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3 20.5v-6l8-2.5-8-2.5v-6l19 8.5z"/></svg>
+          </button>
+        </form>
+        <p class="disclaimer" data-i18n="disclaimer">The model may make mistakes. Verify important info.</p>
+      </div>
+
+      <div class="drop-overlay" id="dropOverlay"><div class="drop-box" data-i18n="dropHere">📂 Drop files here</div></div>
+    </main>
+  </div>
+
+  <!-- Settings modal -->
+  <div class="modal-overlay" id="settingsModal" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3 data-i18n="settings">Settings</h3>
+        <button class="modal-close" id="closeSettings">×</button>
+      </div>
+      <div class="modal-body">
+        <label class="field"><span data-i18n="language">Language</span>
+          <select id="setLang">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </label>
+        <label class="field"><span data-i18n="model">Model</span>
+          <div class="row-inline">
+            <select id="setModel"></select>
+            <button type="button" id="refreshModels" class="btn-icon" title="Refresh models">↻</button>
+          </div>
+        </label>
+        <label class="field"><span data-i18n="theme">Theme</span>
+          <select id="setTheme"><option value="light" data-i18n="light">Light</option><option value="dark" data-i18n="dark">Dark</option></select>
+        </label>
+        <label class="field"><span data-i18n="temperature">Creativity (temperature)</span>
+          <div class="row-inline"><input type="range" id="setTemp" min="0" max="2" step="0.1" /><span id="tempVal" class="range-val">0.7</span></div>
+        </label>
+        <label class="field"><span data-i18n="maxTokens">Max tokens (0 = unlimited)</span>
+          <input type="number" id="setMaxTokens" min="0" step="64" />
+        </label>
+        <label class="field"><span data-i18n="fontSize">Font size</span>
+          <div class="row-inline"><input type="range" id="setFont" min="12" max="20" step="1" /><span id="fontVal" class="range-val">15</span></div>
+        </label>
+        <label class="field"><span data-i18n="autoSpeak">Auto-read replies aloud</span>
+          <select id="setAutoSpeak"><option value="off" data-i18n="off">Off</option><option value="on" data-i18n="on">On</option></select>
+        </label>
+        <label class="field"><span data-i18n="systemPrompt">System Prompt</span>
+          <textarea id="setSystem" rows="3"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="cancelSettings" data-i18n="cancel">Cancel</button>
+        <button class="btn-primary" id="saveSettings" data-i18n="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="settings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
